@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knooppuntenroute – Snel Verzet Hoogland</title>
+<style>
+  :root {
+    --green: #0b6a2f;
+    --green-dark: #084f23;
+    --white: #ffffff;
+    --yellow: #ffe600;
+    --black: #111111;
+    --ink: #0b3a1c;
+    --paper: #eef1ec;
+    --circle: clamp(46px, 12vw, 62px);
+    --ring: calc(var(--circle) * 0.11);
+    --font: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--paper);
+    font-family: var(--font);
+    color: var(--ink);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 12px 48px;
+    gap: 16px;
+  }
+
+  /* The sign: a green board with rounded corners. */
+  .sign {
+    width: min(100%, 460px);
+    background: var(--green);
+    border-radius: 22px;
+    padding: 18px 18px 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Head: the pictogram and the title, white on green. */
+  .head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 6px 6px 10px;
+    color: var(--white);
+  }
+  .head .emblem {
+    width: calc(var(--circle) * 1.35);
+    height: calc(var(--circle) * 1.35);
+    border: var(--ring) solid var(--white);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .head .emblem svg { width: 70%; height: 70%; }
+  .head .title { text-align: right; line-height: 1.05; }
+  .head .title .word {
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(24px, 6.5vw, 34px);
+    letter-spacing: .01em;
+  }
+  .head .title .event {
+    font-weight: 700;
+    font-size: clamp(13px, 3.4vw, 16px);
+    margin-top: 6px;
+  }
+  .head .title .date {
+    font-size: clamp(12px, 3.2vw, 14px);
+    opacity: .9;
+  }
+
+  /* Panel: one white row on the board. */
+  .panel {
+    background: var(--white);
+    border-radius: 8px;
+    min-height: calc(var(--circle) + 24px);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--green);
+    font-weight: 700;
+    font-style: italic;
+  }
+  .panel.text { justify-content: flex-start; }
+  .panel.text .label { font-size: clamp(18px, 5vw, 24px); line-height: 1.1; }
+  .panel.text .sub {
+    display: block;
+    font-size: clamp(13px, 3.6vw, 16px);
+    font-style: normal;
+    font-weight: 600;
+    margin-top: 3px;
+    color: var(--green-dark);
+  }
+
+  /* Icon: a turn arrow. */
+  .icon {
+    flex: 0 0 auto;
+    width: var(--circle);
+    height: var(--circle);
+    display: grid;
+    place-items: center;
+  }
+  .icon svg { width: 100%; height: 100%; }
+
+  /* Board: the yellow Snel Verzet arrow sign. */
+  .board {
+    flex: 0 0 auto;
+    width: clamp(120px, 34vw, 160px);
+    height: auto;
+    display: block;
+  }
+
+  /* Node: one knooppunt number in a green ring. */
+  .nodes { justify-content: space-between; }
+  .chain {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.5vw, 10px);
+    flex-wrap: wrap;
+  }
+  .node {
+    width: var(--circle);
+    height: var(--circle);
+    border: var(--ring) solid var(--green);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: calc(var(--circle) * 0.46);
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: -.02em;
+    line-height: 1;
+    padding-right: .04em;
+  }
+  .next {
+    width: calc(var(--circle) * 0.36);
+    height: calc(var(--circle) * 0.36);
+    flex: 0 0 auto;
+  }
+  .place {
+    text-align: right;
+    font-size: clamp(15px, 4.2vw, 20px);
+    line-height: 1.1;
+    color: var(--green-dark);
+    margin-left: auto;
+  }
+
+  .panel.finish { justify-content: center; font-size: clamp(22px, 6vw, 30px); gap: 16px; }
+  .flag { font-size: 1.2em; font-style: normal; }
+
+  /* Foot: the owner line, white on green. */
+  .foot {
+    text-align: center;
+    color: var(--white);
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(16px, 4.6vw, 22px);
+    letter-spacing: .02em;
+    padding: 6px 0 2px;
+  }
+
+  .tools { display: flex; gap: 10px; }
+  .tools button {
+    font: 600 14px var(--font);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #b9c4b7;
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tools button:hover { background: #f7f9f5; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html, body { background: var(--white); padding: 0; }
+    .sign { box-shadow: none; width: 100%; max-width: 170mm; }
+    .tools { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="sign" id="sign" aria-label="Knooppuntenroute Snel Verzet Hoogland"></main>
+
+<div class="tools">
+  <button type="button" onclick="window.print()">Afdrukken</button>
+</div>
+
+<script>
+  /* The route, from start to finish. Change this list to change the sign. */
+  const ROUTE = [
+    { kind: "text", icon: "left", label: "Start", sub: "linksaf Enkeerdpad" },
+    { kind: "follow", label: "Volg de Snel Verzet borden", sub: "race 80" },
+    { kind: "nodes", nodes: ["19"], place: "Stoutenburg" },
+    { kind: "nodes", nodes: ["09", "35", "41", "32"] },
+    { kind: "nodes", nodes: ["02", "03", "75"] },
+    { kind: "nodes", nodes: ["74"], place: "Scherpenzeel" },
+    { kind: "nodes", nodes: ["50", "73"] },
+    { kind: "nodes", nodes: ["81"], place: "Verzorgingspost Lambalgen" },
+    { kind: "nodes", nodes: ["84", "87", "86", "82"] },
+    { kind: "nodes", nodes: ["08"], place: "Leusden" },
+    { kind: "nodes", nodes: ["64", "62"] },
+    { kind: "nodes", nodes: ["78"], place: "Amersfoort" },
+    { kind: "nodes", nodes: ["74", "49", "76", "79"] },
+    { kind: "nodes", nodes: ["16", "88", "28", "83"] },
+    { kind: "nodes", nodes: ["82", "10"] },
+    { kind: "follow", label: "Volg de Snel Verzet borden", sub: "gravel 60" },
+    { kind: "finish", label: "Finish" },
+  ];
+
+  const EVENT = { name: "Snel Verzet Hoogland", date: "Zondag 20 september 2026" };
+
+  const ICONS = {
+    bike: `<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="13" cy="27" r="11"/><circle cx="51" cy="27" r="11"/>
+      <path d="M13 27 L24 10 L44 10 L51 27 M24 10 L32 27 L13 27 M32 27 L42 12 M40 5 L47 5 L44 10"/>
+    </svg>`,
+    left: `<svg viewBox="0 0 64 64" fill="currentColor">
+      <path d="M40 58 L40 30 L28 30 L28 40 L8 24 L28 8 L28 18 L52 18 L52 58 Z"/>
+    </svg>`,
+    next: `<svg viewBox="0 0 64 64" fill="currentColor">
+      <path d="M6 24 L36 24 L36 8 L60 32 L36 56 L36 40 L6 40 Z"/>
+    </svg>`,
+    /* The yellow Snel Verzet arrow sign: black edge, black shaft, the name above and below. */
+    board: `<svg class="board" viewBox="0 0 200 72" role="img" aria-label="Snel Verzet Hoogland pijl">
+      <polygon points="2,4 150,4 198,36 150,68 2,68" fill="#111" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="7,9 147,9 191,36 147,63 7,63" fill="#ffe600"/>
+      <polygon points="14,30 150,30 150,20 178,36 150,52 150,42 14,42" fill="#111"/>
+      <text x="16" y="26" font-family="Arial Narrow, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#111" textLength="128" lengthAdjust="spacingAndGlyphs">SNEL VERZET HOOGLAND</text>
+      <text x="16" y="26" font-family="Arial Narrow, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#111" textLength="128" lengthAdjust="spacingAndGlyphs" transform="rotate(180 80 36)">SNEL VERZET HOOGLAND</text>
+    </svg>`,
+  };
+
+  function head() {
+    return `<header class="head">
+      <div class="emblem" aria-hidden="true">${ICONS.bike}</div>
+      <div class="title">
+        <div class="word">knooppunt</div>
+        <div class="event">${EVENT.name}</div>
+        <div class="date">${EVENT.date}</div>
+      </div>
+    </header>`;
+  }
+
+  function textPanel(step) {
+    return `<section class="panel text">
+      <div class="icon" aria-hidden="true">${ICONS[step.icon]}</div>
+      <div class="label">${step.label}<span class="sub">${step.sub}</span></div>
+    </section>`;
+  }
+
+  function followPanel(step) {
+    return `<section class="panel text">
+      ${ICONS.board}
+      <div class="label">${step.label}<span class="sub">${step.sub}</span></div>
+    </section>`;
+  }
+
+  function nodesPanel(step) {
+    const chain = step.nodes
+      .map((n) => `<div class="node">${n}</div>`)
+      .join(`<div class="next" aria-hidden="true">${ICONS.next}</div>`);
+    const place = step.place ? `<div class="place">${step.place}</div>` : "";
+    return `<section class="panel nodes">
+      <div class="chain">${chain}</div>${place}
+    </section>`;
+  }
+
+  function finishPanel(step) {
+    return `<section class="panel finish"><span>${step.label}</span><span class="flag">🏁</span></section>`;
+  }
+
+  function render() {
+    const rows = ROUTE.map((step) => {
+      if (step.kind === "nodes") return nodesPanel(step);
+      if (step.kind === "follow") return followPanel(step);
+      if (step.kind === "finish") return finishPanel(step);
+      return textPanel(step);
+    });
+    document.getElementById("sign").innerHTML =
+      head() + rows.join("") + `<footer class="foot">${EVENT.name.toUpperCase()}</footer>`;
+  }
+
+  render();
+</script>
+</body>
+</html>
