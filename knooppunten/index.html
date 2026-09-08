@@ -4,18 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knooppuntenroute – Snel Verzet Hoogland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700;800&family=Barlow:wght@500;700&display=swap">
 <style>
+  /* Colours taken from the Snel Verzet Hoogland A5 flyer. */
   :root {
-    --green: #0b6a2f;
-    --green-dark: #084f23;
+    --navy: #323376;
+    --ink: #322f64;
+    --green: #06834a;
+    --grass: #286e36;
+    --grass-light: #6cbd45;
+    --sky-top: #4593cf;
+    --sky-mid: #8bd7f7;
+    --sky-low: #e8f6fd;
+    --road: #352e35;
+    --road-line: #c6c6c4;
     --white: #ffffff;
-    --yellow: #ffe600;
-    --black: #111111;
-    --ink: #0b3a1c;
-    --paper: #eef1ec;
-    --circle: clamp(46px, 12vw, 62px);
-    --ring: calc(var(--circle) * 0.11);
-    --font: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+    --paper: #e3eef4;
+    --display: "Barlow Semi Condensed", "Arial Narrow", Arial, Helvetica, sans-serif;
+    --font: Barlow, Arial, Helvetica, sans-serif;
+
+    /* The card is A6: 105 x 148 mm. Everything on it is in mm so print equals screen. */
+    --card-w: 105mm;
+    --card-h: 148mm;
+    --safe: 5mm;
+    --circle: 8mm;
+    --ring: 0.9mm;
+    --arrow: 2.4mm;
   }
 
   * { box-sizing: border-box; }
@@ -31,180 +47,241 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px 12px 48px;
-    gap: 16px;
+    padding: 16px 8px 40px;
+    gap: 14px;
   }
 
-  /* The sign: a green board with rounded corners. */
+  /* Stage: keeps room for the card when it is scaled down on small screens. */
+  .stage { width: var(--card-w); height: var(--card-h); }
+
+  /* Sign: the A6 card with the flyer's sky. */
   .sign {
-    width: min(100%, 460px);
-    background: var(--green);
-    border-radius: 22px;
-    padding: 18px 18px 14px;
+    position: relative;
+    width: var(--card-w);
+    height: var(--card-h);
+    overflow: hidden;
+    border-radius: 3mm;
     box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 32%, var(--sky-low) 100%);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  /* Head: the pictogram and the title, white on green. */
+  /* Clouds: soft white ellipses behind the header. */
+  .cloud {
+    position: absolute;
+    background: var(--white);
+    border-radius: 50%;
+    opacity: .7;
+    filter: blur(1.2mm);
+  }
+  .cloud.a { width: 34mm; height: 7mm; left: -6mm; top: 6mm; }
+  .cloud.b { width: 22mm; height: 5mm; left: 48mm; top: 2mm; opacity: .55; }
+  .cloud.c { width: 28mm; height: 6mm; left: 80mm; top: 26mm; opacity: .6; }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: var(--safe) var(--safe) 15mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2mm;
+  }
+
+  /* Head: navy uppercase headline with a white accent, and the green sticker. */
   .head {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 14px;
+    grid-template-columns: 1fr 22mm;
+    gap: 2mm;
     align-items: center;
-    padding: 6px 6px 10px;
-    color: var(--white);
+    min-height: 22mm;
   }
-  .head .emblem {
-    width: calc(var(--circle) * 1.35);
-    height: calc(var(--circle) * 1.35);
-    border: var(--ring) solid var(--white);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
+  .head .title {
+    font-family: var(--display);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--navy);
+    line-height: .92;
+    font-size: 7.4mm;
+    letter-spacing: .005em;
   }
-  .head .emblem svg { width: 70%; height: 70%; }
-  .head .title { text-align: right; line-height: 1.05; }
-  .head .title .word {
-    font-weight: 700;
-    font-style: italic;
-    font-size: clamp(24px, 6.5vw, 34px);
-    letter-spacing: .01em;
-  }
-  .head .title .event {
-    font-weight: 700;
-    font-size: clamp(13px, 3.4vw, 16px);
-    margin-top: 6px;
-  }
-  .head .title .date {
-    font-size: clamp(12px, 3.2vw, 14px);
-    opacity: .9;
+  .head .title .accent { color: var(--white); }
+  .head .date {
+    font-family: var(--display);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--navy);
+    font-size: 3.4mm;
+    margin-top: 1.4mm;
+    letter-spacing: .02em;
   }
 
-  /* Panel: one white row on the board. */
+  .sticker {
+    width: 22mm;
+    height: 22mm;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-weight: 700;
+    font-size: 2.9mm;
+    line-height: 1.12;
+    transform: rotate(-9deg);
+    padding: 1.5mm;
+    box-shadow: 0 .6mm 1.6mm rgba(0, 0, 0, .18);
+  }
+
+  /* Panel: one white row on the card. */
   .panel {
     background: var(--white);
-    border-radius: 8px;
-    min-height: calc(var(--circle) + 24px);
-    padding: 12px 16px;
+    border-radius: 2mm;
+    padding: 1.4mm 3mm;
     display: flex;
     align-items: center;
-    gap: 14px;
-    color: var(--green);
-    font-weight: 700;
-    font-style: italic;
+    gap: 2.5mm;
+    color: var(--navy);
+    box-shadow: 0 .4mm 1mm rgba(20, 40, 90, .12);
   }
-  .panel.text { justify-content: flex-start; }
-  .panel.text .label { font-size: clamp(18px, 5vw, 24px); line-height: 1.1; }
-  .panel.text .sub {
+  .panel .label {
+    font-weight: 700;
+    font-size: 3.7mm;
+    line-height: 1.1;
+  }
+  .panel .sub {
     display: block;
-    font-size: clamp(13px, 3.6vw, 16px);
-    font-style: normal;
-    font-weight: 600;
-    margin-top: 3px;
-    color: var(--green-dark);
+    font-weight: 500;
+    font-size: 3.1mm;
+    color: var(--ink);
+    margin-top: .3mm;
   }
 
-  /* Icon: a turn arrow. */
-  .icon {
-    flex: 0 0 auto;
-    width: var(--circle);
-    height: var(--circle);
-    display: grid;
-    place-items: center;
-  }
+  /* Icon: a turn arrow in navy. */
+  .icon { flex: 0 0 auto; width: 6.5mm; height: 6.5mm; display: grid; place-items: center; }
   .icon svg { width: 100%; height: 100%; }
 
-  /* Board: the yellow Snel Verzet arrow sign. */
-  .board {
-    flex: 0 0 auto;
-    width: clamp(120px, 34vw, 160px);
-    height: auto;
-    display: block;
-  }
+  /* Board: the yellow Snel Verzet arrow sign, as it stands along the road. */
+  .board { flex: 0 0 auto; width: 24mm; height: auto; display: block; }
 
-  /* Node: one knooppunt number in a green ring. */
-  .nodes { justify-content: space-between; }
-  .chain {
+  /* Chain: all knooppunten as one wrapping row of green rings. */
+  .panel.chain { padding: 2mm 2mm 1.5mm; }
+  .nodes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 4.2mm;
+    width: 100%;
+  }
+  .step {
     display: flex;
     align-items: center;
-    gap: clamp(4px, 1.5vw, 10px);
-    flex-wrap: wrap;
+    flex: 0 0 auto;
   }
+  .step .next {
+    width: var(--arrow);
+    height: var(--arrow);
+    margin: 0 .45mm;
+    color: var(--navy);
+    flex: 0 0 auto;
+  }
+  .step .next svg { display: block; width: 100%; height: 100%; }
+  .step:first-child .next { visibility: hidden; }
   .node {
+    position: relative;
     width: var(--circle);
     height: var(--circle);
     border: var(--ring) solid var(--green);
     border-radius: 50%;
     display: grid;
     place-items: center;
-    font-size: calc(var(--circle) * 0.46);
-    font-weight: 700;
-    font-style: italic;
-    letter-spacing: -.02em;
+    color: var(--green);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: calc(var(--circle) * .5);
     line-height: 1;
-    padding-right: .04em;
+    letter-spacing: -.01em;
   }
-  .next {
-    width: calc(var(--circle) * 0.36);
-    height: calc(var(--circle) * 0.36);
-    flex: 0 0 auto;
-  }
-  .place {
-    text-align: right;
-    font-size: clamp(15px, 4.2vw, 20px);
-    line-height: 1.1;
-    color: var(--green-dark);
-    margin-left: auto;
+  .node .place {
+    position: absolute;
+    top: calc(100% + .5mm);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 2.4mm;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--navy);
   }
 
-  .panel.finish { justify-content: center; font-size: clamp(22px, 6vw, 30px); gap: 16px; }
-  .flag { font-size: 1.2em; font-style: normal; }
+  .panel.finish { justify-content: center; gap: 3mm; }
+  .panel.finish .label {
+    font-family: var(--display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 5mm;
+    letter-spacing: .03em;
+  }
+  .flag { font-size: 4.6mm; line-height: 1; }
 
-  /* Foot: the owner line, white on green. */
-  .foot {
+  /* Ground: grass and road along the bottom edge, with the owner line on the grass. */
+  .ground {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 14mm;
+  }
+  .ground svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ground .foot {
+    position: absolute;
+    left: 0; right: 0; bottom: 1.6mm;
     text-align: center;
     color: var(--white);
-    font-weight: 700;
-    font-style: italic;
-    font-size: clamp(16px, 4.6vw, 22px);
-    letter-spacing: .02em;
-    padding: 6px 0 2px;
+    font-family: var(--display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 3.6mm;
+    letter-spacing: .08em;
   }
 
-  .tools { display: flex; gap: 10px; }
+  .tools { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
   .tools button {
     font: 600 14px var(--font);
-    padding: 8px 14px;
+    padding: 8px 16px;
     border-radius: 8px;
-    border: 1px solid #b9c4b7;
+    border: 1px solid #a9bccb;
     background: var(--white);
     color: var(--ink);
     cursor: pointer;
   }
-  .tools button:hover { background: #f7f9f5; }
+  .tools button:hover { background: #f3f8fb; }
+  .tools p { margin: 0; font-size: 12.5px; color: #4a5568; max-width: 420px; line-height: 1.4; }
 
   @media print {
-    @page { size: A4 portrait; margin: 12mm; }
-    html, body { background: var(--white); padding: 0; }
-    .sign { box-shadow: none; width: 100%; max-width: 170mm; }
+    @page { size: 105mm 148mm; margin: 0; }
+    html, body { background: none; padding: 0; margin: 0; width: 105mm; height: 148mm; gap: 0; }
+    .stage { width: 105mm !important; height: 148mm !important; }
+    .sign { transform: none !important; border-radius: 0; box-shadow: none; break-inside: avoid; }
     .tools { display: none; }
   }
 </style>
 </head>
 <body>
 
-<main class="sign" id="sign" aria-label="Knooppuntenroute Snel Verzet Hoogland"></main>
+<div class="stage" id="stage">
+  <main class="sign" id="sign" aria-label="Knooppuntenroute Snel Verzet Hoogland"></main>
+</div>
 
 <div class="tools">
   <button type="button" onclick="window.print()">Afdrukken</button>
+  <p>Printen: papierformaat A6 (105 × 148 mm), marges <em>Geen</em>, en <em>Achtergrondafbeeldingen</em> aan.
+     Heeft je printer geen A6-instelling? Kies dan <em>Opslaan als PDF</em> en print die PDF op 100%.</p>
 </div>
 
 <script>
-  /* The route, from start to finish. Change this list to change the sign. */
+  /* The route, from start to finish. Change this list to change the card. */
   const ROUTE = [
     { kind: "text", icon: "left", label: "Start", sub: "linksaf Enkeerdpad" },
     { kind: "follow", label: "Volg de Snel Verzet borden", sub: "tot knooppunt 19" },
@@ -213,7 +290,7 @@
     { kind: "nodes", nodes: ["02", "03", "75"] },
     { kind: "nodes", nodes: ["74"], place: "Scherpenzeel" },
     { kind: "nodes", nodes: ["50", "73"] },
-    { kind: "nodes", nodes: ["81"], place: "Verzorgingspost Lambalgen" },
+    { kind: "nodes", nodes: ["81"], place: "Verzorgingspost" },
     { kind: "nodes", nodes: ["84", "87", "86", "82"] },
     { kind: "nodes", nodes: ["08"], place: "Leusden" },
     { kind: "nodes", nodes: ["64", "62"] },
@@ -225,13 +302,15 @@
     { kind: "finish", label: "Finish" },
   ];
 
-  const EVENT = { name: "Snel Verzet Hoogland", date: "Zondag 20 september 2026" };
+  const EVENT = {
+    name: "Snel Verzet Hoogland",
+    date: "Zondag 20 september 2026",
+    title: "Knooppunten&shy;route",
+    accent: "40 km",
+    tagline: "E-bike &amp;<br>dikke banden<br>40 km",
+  };
 
   const ICONS = {
-    bike: `<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="13" cy="27" r="11"/><circle cx="51" cy="27" r="11"/>
-      <path d="M13 27 L24 10 L44 10 L51 27 M24 10 L32 27 L13 27 M32 27 L42 12 M40 5 L47 5 L44 10"/>
-    </svg>`,
     left: `<svg viewBox="0 0 64 64" fill="currentColor">
       <path d="M40 58 L40 30 L28 30 L28 40 L8 24 L28 8 L28 18 L52 18 L52 58 Z"/>
     </svg>`,
@@ -246,16 +325,23 @@
       <text x="16" y="26" font-family="Arial Narrow, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#111" textLength="128" lengthAdjust="spacingAndGlyphs">SNEL VERZET HOOGLAND</text>
       <text x="16" y="26" font-family="Arial Narrow, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#111" textLength="128" lengthAdjust="spacingAndGlyphs" transform="rotate(180 80 36)">SNEL VERZET HOOGLAND</text>
     </svg>`,
+    /* Grass, a road with a dashed centre line, and more grass. */
+    ground: `<svg viewBox="0 0 105 14" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 3 Q 20 0 45 2.5 T 105 1.5 V14 H0 Z" fill="#6cbd45"/>
+      <rect x="0" y="4.2" width="105" height="4.4" fill="#352e35"/>
+      <line x1="0" y1="6.4" x2="105" y2="6.4" stroke="#c6c6c4" stroke-width=".45" stroke-dasharray="3 2"/>
+      <rect x="0" y="8.6" width="105" height="5.4" fill="#286e36"/>
+    </svg>`,
   };
 
   function head() {
+    const taglineText = EVENT.tagline.replace(/<br>/g, " ").replace(/&amp;/g, "&");
     return `<header class="head">
-      <div class="emblem" aria-hidden="true">${ICONS.bike}</div>
-      <div class="title">
-        <div class="word">Route 40km</div>
-        <div class="event">${EVENT.name}</div>
+      <div>
+        <div class="title">${EVENT.title} <span class="accent">${EVENT.accent}</span></div>
         <div class="date">${EVENT.date}</div>
       </div>
+      <div class="sticker" aria-label="${taglineText}">${EVENT.tagline}</div>
     </header>`;
   }
 
@@ -273,32 +359,56 @@
     </section>`;
   }
 
-  function nodesPanel(step) {
-    const chain = step.nodes
-      .map((n) => `<div class="node">${n}</div>`)
-      .join(`<div class="next" aria-hidden="true">${ICONS.next}</div>`);
-    const place = step.place ? `<div class="place">${step.place}</div>` : "";
-    return `<section class="panel nodes">
-      <div class="chain">${chain}</div>${place}
-    </section>`;
+  /* One chain for a run of node steps; a step's place labels its last number. */
+  function chainPanel(steps) {
+    const items = [];
+    for (const step of steps) {
+      step.nodes.forEach((n, i) => {
+        const last = i === step.nodes.length - 1;
+        const place = last && step.place ? `<span class="place">${step.place}</span>` : "";
+        items.push(`<div class="step"><div class="next" aria-hidden="true">${ICONS.next}</div><div class="node">${n}${place}</div></div>`);
+      });
+    }
+    return `<section class="panel chain"><div class="nodes">${items.join("")}</div></section>`;
   }
 
   function finishPanel(step) {
-    return `<section class="panel finish"><span>${step.label}</span><span class="flag">🏁</span></section>`;
+    return `<section class="panel finish"><span class="label">${step.label}</span><span class="flag" aria-hidden="true">🏁</span></section>`;
   }
 
   function render() {
-    const rows = ROUTE.map((step) => {
-      if (step.kind === "nodes") return nodesPanel(step);
-      if (step.kind === "follow") return followPanel(step);
-      if (step.kind === "finish") return finishPanel(step);
-      return textPanel(step);
-    });
+    const rows = [];
+    let run = [];
+    const flush = () => { if (run.length) { rows.push(chainPanel(run)); run = []; } };
+    for (const step of ROUTE) {
+      if (step.kind === "nodes") { run.push(step); continue; }
+      flush();
+      if (step.kind === "follow") rows.push(followPanel(step));
+      else if (step.kind === "finish") rows.push(finishPanel(step));
+      else rows.push(textPanel(step));
+    }
+    flush();
+
     document.getElementById("sign").innerHTML =
-      head() + rows.join("") + `<footer class="foot">${EVENT.name.toUpperCase()}</footer>`;
+      `<div class="cloud a"></div><div class="cloud b"></div><div class="cloud c"></div>` +
+      `<div class="content">${head()}${rows.join("")}</div>` +
+      `<div class="ground">${ICONS.ground}<div class="foot">${EVENT.name}</div></div>`;
+  }
+
+  /* Fit: scale the fixed-size card down on narrow screens. */
+  function fit() {
+    const stage = document.getElementById("stage");
+    const sign = document.getElementById("sign");
+    const scale = Math.min(1, (window.innerWidth - 16) / sign.offsetWidth);
+    sign.style.transform = `scale(${scale})`;
+    sign.style.transformOrigin = "top left";
+    stage.style.width = `${sign.offsetWidth * scale}px`;
+    stage.style.height = `${sign.offsetHeight * scale}px`;
   }
 
   render();
+  fit();
+  window.addEventListener("resize", fit);
 </script>
 </body>
 </html>
